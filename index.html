@@ -82,38 +82,101 @@
 
   /* ==== БОКСЫ ==== */
   .boxes{
-    display:grid;gap:26px;margin-top:44px;
+    display:grid;gap:34px;margin-top:44px;
     grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
   }
-  .box{
+
+  /* ячейка: держит анимацию появления и СЛОЙ ЭФФЕКТОВ ЗА БОКСОМ */
+  .cell{
     position:relative;
-    background:linear-gradient(160deg,rgba(11,16,32,.88),rgba(6,10,22,.93));
-    border-radius:18px;
-    padding:30px 22px 24px;
-    text-align:center;
-    overflow:hidden;
-    backdrop-filter:blur(6px);
-    transition:transform .3s,box-shadow .3s;
   }
-  /* взрывное появление */
-  .box.reveal{animation:explodeIn .75s cubic-bezier(.16,1.2,.3,1) both}
-  .box:nth-child(1){animation-delay:.15s}
-  .box:nth-child(2){animation-delay:.35s}
-  .box:nth-child(3){animation-delay:.55s}
+  .cell.reveal{animation:explodeIn .75s cubic-bezier(.16,1.2,.3,1) both}
+  .cell:nth-child(1) .box{animation-delay:.15s}
+  .cell:nth-child(2) .box{animation-delay:.35s}
+  .cell:nth-child(3) .box{animation-delay:.55s}
   @keyframes explodeIn{
     0%{opacity:0;transform:scale(.2) rotate(-6deg);filter:blur(8px)}
     60%{opacity:1;transform:scale(1.12) rotate(2deg);filter:blur(0)}
     80%{transform:scale(.96)}
     100%{transform:scale(1)}
   }
-  .box::after{
-    content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;
+  .flash{
+    position:absolute;inset:-20px;border-radius:30px;pointer-events:none;z-index:3;
     background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.55),transparent 60%);
     opacity:0;animation:flash 1s ease .5s 1 both;
   }
   @keyframes flash{0%{opacity:1}100%{opacity:0}}
 
-  /* ГОРЯЩАЯ РАМКА: два слоя пламени по периметру */
+  /* ===== ЭФФЕКТЫ ЗА БОКСОМ (голографические орбиты) ===== */
+  .behind{
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+  }
+  /* пульсирующая аура-подсветка */
+  .aura{
+    position:absolute;inset:-34px;border-radius:50%;
+    background:radial-gradient(closest-side,var(--auraC),transparent 72%);
+    filter:blur(18px);opacity:.5;
+    animation:auraPulse 4s ease-in-out infinite;
+  }
+  @keyframes auraPulse{50%{opacity:.9;transform:scale(1.08)}}
+  /* вращающийся голографический прямоугольник-рамка */
+  .holo-ring{
+    position:absolute;left:50%;top:50%;
+    width:calc(100% + 56px);height:calc(100% + 56px);
+    border:1px dashed var(--c1);border-radius:26px;
+    opacity:.35;filter:drop-shadow(0 0 8px var(--c1));
+    animation:holoSpin 16s linear infinite;
+  }
+  .holo-ring2{
+    position:absolute;left:50%;top:50%;
+    width:calc(100% + 96px);height:calc(100% + 96px);
+    border:1px dotted var(--c2);border-radius:34px;
+    opacity:.28;filter:blur(.5px) drop-shadow(0 0 10px var(--c2));
+    animation:holoSpinRev 24s linear infinite;
+  }
+  @keyframes holoSpin{
+    0%{transform:translate(-50%,-50%) rotate(0deg)}
+    50%{transform:translate(-50%,-50%) rotate(180deg)}
+    100%{transform:translate(-50%,-50%) rotate(360deg)}
+  }
+  @keyframes holoSpinRev{
+    0%{transform:translate(-50%,-50%) rotate(0deg) skewX(4deg)}
+    50%{transform:translate(-50%,-50%) rotate(-180deg) skewX(0deg)}
+    100%{transform:translate(-50%,-50%) rotate(-360deg) skewX(-4deg)}
+  }
+  /* орбитальные искры: светящаяся точка летит по кругу ЗА боксом */
+  .orbit{
+    position:absolute;left:50%;top:50%;
+    width:calc(100% + 76px);height:calc(100% + 76px);
+    transform:translate(-50%,-50%);
+    animation:orbitSpin 6s linear infinite;
+  }
+  .orbit2{
+    width:calc(100% + 116px);height:calc(100% + 116px);
+    animation:orbitSpinRev 9s linear infinite;
+  }
+  @keyframes orbitSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  @keyframes orbitSpinRev{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+  .orbit i{
+    position:absolute;top:-4px;left:50%;margin-left:-4px;
+    width:8px;height:8px;border-radius:50%;
+    background:var(--c3);box-shadow:0 0 14px var(--c3),0 0 30px var(--c3);
+  }
+  .orbit2 i{
+    width:6px;height:6px;background:var(--c1);
+    box-shadow:0 0 12px var(--c1),0 0 26px var(--c1);
+  }
+
+  .box{
+    position:relative;z-index:2;
+    background:linear-gradient(160deg,rgba(11,16,32,.92),rgba(6,10,22,.96));
+    border-radius:18px;
+    padding:30px 22px 24px;
+    text-align:center;
+    backdrop-filter:blur(6px);
+    transition:transform .3s,box-shadow .3s;
+  }
+  /* ГОРЯЩАЯ РАМКА: два слоя пламени, теперь не обрезаются */
   .fire-frame{
     position:absolute;inset:-3px;border-radius:20px;pointer-events:none;
     background:conic-gradient(from var(--ang,0deg),
@@ -126,7 +189,7 @@
     filter:blur(1px);
   }
   .fire-frame2{
-    position:absolute;inset:-7px;border-radius:24px;pointer-events:none;
+    position:absolute;inset:-8px;border-radius:24px;pointer-events:none;z-index:-1;
     background:conic-gradient(from var(--ang2,0deg),
       transparent 0deg, transparent 30deg,
       var(--c2) 50deg, var(--c3) 62deg, var(--c2) 74deg,
@@ -134,17 +197,21 @@
       var(--c1) 280deg, var(--c3) 292deg, var(--c1) 304deg,
       transparent 324deg, transparent 360deg);
     animation:spinRev 5s linear infinite;
-    filter:blur(6px);opacity:.75;z-index:-1;
+    filter:blur(7px);opacity:.8;
   }
   @keyframes spin{to{--ang:360deg}}
   @keyframes spinRev{to{--ang2:-360deg}}
   @property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
   @property --ang2{syntax:'<angle>';initial-value:0deg;inherits:false}
   .box:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 0 44px rgba(0,240,255,.3)}
-  .box .scan{
+  /* скан-линия живёт в собственном контейнере с clip */
+  .scan-wrap{
+    position:absolute;inset:0;border-radius:18px;overflow:hidden;pointer-events:none;
+  }
+  .scan{
     position:absolute;left:0;right:0;height:36%;
     background:linear-gradient(180deg,transparent,rgba(0,240,255,.07),transparent);
-    animation:scan 3.4s linear infinite;pointer-events:none;
+    animation:scan 3.4s linear infinite;
   }
   @keyframes scan{from{top:-40%}to{top:110%}}
 
@@ -168,8 +235,11 @@
   @keyframes iconFloat{50%{transform:translateY(-8px)}}
 
   .box h2{
-    font-family:'Orbitron';font-weight:700;letter-spacing:.14em;
-    font-size:clamp(17px,2.4vw,22px);color:#fff;
+    font-family:'Orbitron';font-weight:700;
+    letter-spacing:.1em;
+    font-size:clamp(15px,2.4vw,22px);
+    color:#fff;
+    white-space:nowrap;
     text-shadow:0 0 10px var(--c1);
   }
   .box .tag{
@@ -208,9 +278,9 @@
   .btn:hover{filter:brightness(1.25)}
   .btn:active{transform:scale(.96)}
 
-  .b1{--c1:#00f0ff;--c2:#0066ff;--c3:#00f0ff}
-  .b2{--c1:#ff2bd6;--c2:#7b2bff;--c3:#ff5be0}
-  .b3{--c1:#ffe600;--c2:#ff7b00;--c3:#ffe600}
+  .b1{--c1:#00f0ff;--c2:#0066ff;--c3:#00f0ff;--auraC:rgba(0,240,255,.22)}
+  .b2{--c1:#ff2bd6;--c2:#7b2bff;--c3:#ff5be0;--auraC:rgba(255,43,214,.22)}
+  .b3{--c1:#ffe600;--c2:#ff7b00;--c3:#ffe600;--auraC:rgba(255,230,0,.2)}
 
   /* ==== ЗАГРУЗКА ГЕНЕРАЦИИ ==== */
   .overlay{
@@ -332,11 +402,12 @@
 
   @media (max-width:640px){
     .wrap{padding:20px 12px 50px}
-    .boxes{gap:20px;margin-top:34px}
-    .box{padding:26px 16px 22px}
+    .boxes{gap:44px;margin-top:34px}
+    .box{padding:26px 14px 22px}
     .icon{width:74px;height:74px}
     .icon .glyph svg{width:36px;height:36px}
     .sysline{letter-spacing:.3em}
+    .holo-ring2,.orbit2{display:none}
     .modal{padding:26px 18px}
     .code{letter-spacing:.16em}
   }
@@ -432,22 +503,34 @@
     {name:"PANO FOKSTE", price:380, icon:"fire", hex:"#ffe600", cls:"b3", tag:"Ultra Class"},
   ];
 
-  /* ---------- рендер боксов с горящей рамкой и анимированной ценой ---------- */
+  /* ---------- рендер боксов ---------- */
   function renderBoxes(){
     document.getElementById("boxes").innerHTML = products.map((p,i)=>`
-      <div class="box ${p.cls} reveal">
-        <div class="fire-frame"></div>
-        <div class="fire-frame2"></div>
-        <div class="scan"></div>
-        <div class="icon">
-          <div class="hex">${ICONS.hex(p.hex)}</div>
-          <div class="glyph" style="color:${p.hex}">${ICONS[p.icon]}</div>
+      <div class="cell reveal ${p.cls}">
+        <!-- СЛОЙ ЭФФЕКТОВ ЗА БОКСОМ -->
+        <div class="behind">
+          <div class="aura"></div>
+          <div class="holo-ring"></div>
+          <div class="holo-ring2"></div>
+          <div class="orbit"><i></i></div>
+          <div class="orbit orbit2"><i></i></div>
         </div>
-        <h2>${p.name}</h2>
-        <div class="tag">${p.tag}</div>
-        <div class="price" data-price="${p.price}" id="price-${i}">0 <small>K-VALVI</small></div>
-        <div>
-        <button class="btn" onclick="order(${i})">Заказать</button>
+        <div class="flash"></div>
+        <!-- БОКС -->
+        <div class="box ${p.cls}">
+          <div class="fire-frame"></div>
+          <div class="fire-frame2"></div>
+          <div class="scan-wrap"><div class="scan"></div></div>
+          <div class="icon">
+            <div class="hex">${ICONS.hex(p.hex)}</div>
+            <div class="glyph" style="color:${p.hex}">${ICONS[p.icon]}</div>
+          </div>
+          <h2>${p.name}</h2>
+          <div class="tag">${p.tag}</div>
+          <div class="price" data-price="${p.price}" id="price-${i}">0 <small>K-VALVI</small></div>
+          <div>
+            <button class="btn" onclick="order(${i})">Заказать</button>
+          </div>
         </div>
       </div>
     `).join("");
